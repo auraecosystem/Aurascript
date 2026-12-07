@@ -127,8 +127,9 @@ on run
 		set plannedImages to {}
 		repeat with sourceAlias in sourceFiles
 			try
-				set sourceName to name of (info for (contents of sourceAlias))
-				set sourceExtension to name extension of (info for (contents of sourceAlias))
+				tell application "Finder"
+					set sourceExtension to name extension of (contents of sourceAlias as alias)
+				end tell
 				ignoring case
 					if sourceExtension is pdfExtension then
 						set end of plannedPDFs to contents of sourceAlias
@@ -175,10 +176,10 @@ on run
 		set pdfFiles to my collectFiles(pdfFolderAlias, {pdfExtension}, "merged.pdf")
 		if (count of pdfFiles) > 1 then
 			try
-				do shell script "/usr/bin/env sh -c " & quoted form of "command -v pdfunite >/dev/null 2>&1"
+				set pdfunitePath to do shell script "PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin; export PATH; command -v pdfunite"
 				set temporaryPDF to pdfFolderPOSIX & ".merged-" & (do shell script "uuidgen") & ".pdf"
 				set pdfArguments to my quotedPathsFrom(pdfFiles)
-				do shell script "pdfunite " & pdfArguments & " " & quoted form of temporaryPDF
+				do shell script quoted form of pdfunitePath & " " & pdfArguments & " " & quoted form of temporaryPDF
 				do shell script "/bin/mv -f " & quoted form of temporaryPDF & " " & quoted form of (pdfFolderPOSIX & "merged.pdf")
 				set pdfMergeStatus to "Merged " & (count of pdfFiles) & " source PDFs into merged.pdf"
 			on error errMsg number errNum
