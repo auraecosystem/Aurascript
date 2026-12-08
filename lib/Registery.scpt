@@ -1,4 +1,3 @@
-
 use AppleScript version "2.4"
 
 property libraryRegistry : {}
